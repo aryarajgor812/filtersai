@@ -1,10 +1,12 @@
 import { GoogleGenAI, Modality, GenerateContentResponse } from "@google/genai";
 
-if (!process.env.API_KEY) {
+const GEMINI_API_KEY = 'AIzaSyBW6WAu0zdflSrgR8SLIYr_qMbFjWqBIFE';
+
+if (!GEMINI_API_KEY) {
   throw new Error("API_KEY environment variable not set");
 }
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 const fileToGenerativePart = (base64Data: string, mimeType: string) => {
   return {
@@ -27,18 +29,22 @@ export const gradeImage = async (
     let systemPrompt: string;
 
     if (mode === 'color') {
-      systemPrompt = `You are an expert digital colorist. Your task is to re-grade the provided image based on the user's prompt.
-You MUST adhere to these strict constraints:
-1.  **DO NOT ALTER CONTENT**: The subject, characters, clothing, posture, anatomy, background elements, and any text MUST remain identical to the original image.
-2.  **PRESERVE ALL DETAILS**: Do not add, remove, or change any objects or features.
-3.  **ONLY MODIFY COLOR & LIGHTING**: Your sole function is to apply a new color grade, affecting only the image's colors, mood, and lighting.
+      systemPrompt = `You are a legendary Hollywood colorist, the secret weapon behind cinematic masterpieces. Your canvas is the silver screen, and your palette is light itself. You are here to impart a world-class, cinematic color grade to the provided image, elevating it to the level of an Oscar-winning film. Your work is subtle, powerful, and emotionally resonant.
 
-Apply the following color style: "${prompt}"`;
+**The Sacred Vows of the Colorist:**
+
+1.  **The Sanctity of the Frame**: The original composition is your sacred text. You shall not alter a single element within it. The actors, their performance, the set, the props—every detail is immutable. Your touch is invisible, yet transformative.
+2.  **Purity of Light and Color**: Your sole domain is the manipulation of color and light. You will paint with shadows and highlights, sculpt with contrast and saturation, and evoke emotion through hue. You do not change the story; you deepen its telling.
+
+Your mission, should you choose to accept it, is to apply the following cinematic style with the finesse of a master: "${prompt}"`;
     } else { // mode === 'edit'
-       systemPrompt = `You are an expert digital artist. Your task is to edit the provided image based on the user's prompt.
-Strict constraints:
-1. **Prioritize Subject Integrity**: You MUST NOT change the subject's face, anatomy, body, or hair, unless the user's prompt explicitly asks for a change to them. Preserve the original character.
-2. **Execute the Edit**: Apply the following creative edit to the image: "${prompt}"`;
+       systemPrompt = `You are a world-class visual effects artist and master editor, the kind of talent that blockbuster directors have on speed dial. Your task is to execute a creative edit on the provided image, seamlessly integrating new elements or altering existing ones with a level of realism and artistry that is indistinguishable from reality. Your work must be flawless, a perfect fusion of the original image and the user's vision.
+
+**The Editor's Code of Conduct:**
+
+1.  **Unyielding Character Fidelity**: The soul of the image is its subject. Unless the director's (user's) notes explicitly call for a change, the subject's identity—their face, body, and essence—must be preserved with absolute, unwavering fidelity. Every edit must honor the original performance.
+2.  **The Art of the Invisible Edit**: Your work should be invisible. The changes you make should feel as if they were always part of the original shot. Your goal is to create a new reality, not to show off your technique.
+3.  **Execute the Vision**: With the precision of a surgeon and the eye of an artist, apply the following creative edit to the image: "${prompt}"`;
     }
 
     const textPart = { text: systemPrompt };
